@@ -1,0 +1,91 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+
+enum ScheduleState {
+    PENDING
+    ACTIVE
+    ARCHIVED
+}
+
+abstract class User {
+    # username : String
+    # password : String
+    + authenticate() : boolean
+}
+
+class Driver {
+    - driverId : String
+    + viewSchedule() : void
+    + receiveNotification(n: Notification) : void
+}
+
+class DepotManager {
+    + createWorkSchedule(client: Client, startDateTime: DateTime, endDateTime: DateTime) : WorkSchedule
+    + assignDriver(driver: Driver, ws: WorkSchedule) : void
+    + assignVehicle(vehicle: Vehicle, ws: WorkSchedule) : void
+    + reassignVehicle(vehicle: Vehicle, newDepot: Depot) : void
+    + archiveWorkSchedule(ws: WorkSchedule) : void
+}
+
+abstract class Vehicle {
+    # regNo : String
+    # make : String
+    # model : String
+    # weight : double
+    + isAvailable(start: DateTime, end: DateTime) : boolean
+}
+
+class Truck {
+    - maxCargoCapacity : double
+}
+
+class Tanker {
+    - maxLiquidCapacity : double
+    - liquidType : String
+}
+
+class Depot {
+    - depotId : String
+    - name : String
+    + addVehicle(v: Vehicle) : void
+    + removeVehicle(v: Vehicle) : void
+}
+
+class WorkSchedule {
+    - scheduleId : String
+    - startDateTime : DateTime
+    - endDateTime : DateTime
+    - state : ScheduleState
+    + validateDates() : boolean
+    + activate() : void
+    + archive() : void
+}
+
+class Client {
+    - clientName : String
+}
+
+class Notification {
+    - message : String
+    - dateTime : DateTime
+    + send() : void
+}
+
+User <|-- Driver
+Driver <|-- DepotManager
+Vehicle <|-- Truck
+Vehicle <|-- Tanker
+
+Depot "1" o-- "1..*" Vehicle : manages >
+Depot "1" o-- "1..*" Driver : employs >
+Depot "1" *-- "1" DepotManager : has a >
+
+DepotManager "1" -- "0..*" WorkSchedule : creates >
+WorkSchedule "1" -- "1..*" Vehicle : requires >
+WorkSchedule "1" -- "1..*" Driver : assigned to <
+WorkSchedule "1" -- "1" Client : for >
+WorkSchedule "1" -- "1" ScheduleState : has >
+
+Driver "1" -- "0..*" Notification : receives >
+@enduml

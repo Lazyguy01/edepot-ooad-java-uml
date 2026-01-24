@@ -1,0 +1,37 @@
+@startuml
+skinparam defaultFontName Arial
+
+|Depot Manager|
+start
+:Depot Manager selects Vehicle to reassign;
+:Input Target Depot and Date/Time for reassignment;
+
+|eDepot System|
+:Retrieve Vehicle details;
+:Check for Active Work Schedule\nat specified Date/Time;
+
+if (Active Work Schedule exists?) then ([active schedule exists])
+    :Display Error Message\n"Vehicle has an active work schedule.\nReassignment rejected.";
+    stop
+else ([no active schedule])
+endif
+
+:Check for Pending Work Schedule\nat specified Date/Time;
+
+if (Pending Work Schedule exists?) then ([pending schedule exists])
+    :Display Error Message\n"Vehicle has a pending work schedule.\nReassignment rejected.";
+    stop
+else ([no pending schedule])
+endif
+
+:Update Vehicle Depot assignment\nto Target Depot;
+:Remove Vehicle from current Depot;
+:Add Vehicle to Target Depot;
+
+|Depot Manager|
+:Notify affected Drivers\nat both Depots;
+:Display Confirmation Message\n"Vehicle successfully reassigned.";
+
+stop
+
+@enduml
