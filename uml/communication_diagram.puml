@@ -1,0 +1,19 @@
+@startuml
+skinparam defaultFontName Arial
+
+title Communication Diagram\nUse Case: Create Work Schedule
+
+object ":DepotManager" as DM
+object ":WorkSchedule" as WS
+object ":Vehicle" as V
+object ":Driver" as D
+object ":Notification" as N
+
+DM --> WS : 1. <<create>>
+WS --> WS : 2. validateDates()
+DM --> V : 3. isAvailable(start, end)
+DM --> DM : 4. assignDriver(driver, ws)
+DM --> DM : 5. assignVehicle(vehicle, ws)
+DM --> N : 6. send()
+N --> D : 7. receiveNotification()
+@enduml
