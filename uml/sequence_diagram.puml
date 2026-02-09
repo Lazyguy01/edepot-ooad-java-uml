@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName Arial
+
+title Sequence Diagram\nUse Case: Create Work Schedule
+
+actor "DepotManager" as ActorDM
+participant ":DepotManager" as DM
+participant ":WorkSchedule" as WS
+participant ":Vehicle" as V
+participant ":Driver" as D
+participant ":Notification" as N
+
+ActorDM -> DM : createWorkSchedule(client, startDate, endDate)
+activate DM
+
+DM -> WS : <<create>>\nnew WorkSchedule(client, startDate, endDate)
+activate WS
+
+WS -> WS : validateDates()
+note right : Checks start >= now + 48h\nand duration <= 72h
+
+WS --> DM : scheduleCreated
+deactivate WS
+
+DM -> V : isAvailable(startDate, endDate)
+activate V
+V --> DM : true
+deactivate V
+
+DM -> DM : assignDriver(driver, ws)
+
+DM -> DM : assignVehicle(vehicle, ws)
+
+DM -> N : <<create>>\nnew Notification("Work schedule updated")
+activate N
+
+DM -> N : send()
+
+N -> D : receiveNotification()
+activate D
+D --> N : acknowledged
+deactivate D
+
+N --> DM : notificationSent
+deactivate N
+
+DM --> ActorDM : workScheduleCreated
+deactivate DM
+@enduml

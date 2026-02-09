@@ -1,0 +1,39 @@
+@startuml
+skinparam defaultFontName Arial
+
+[*] --> Pending : createSchedule()\n[start >= now + 48h\nAND duration <= 72h]
+
+state Pending {
+}
+note right of Pending
+  Work schedule is created with
+  start date >= 48 hours from now
+  and max duration <= 72 hours.
+end note
+
+Pending --> Active : startDateReached\n[current time >= startDateTime]
+
+state Active {
+}
+note right of Active
+  The job is currently
+  in progress.
+end note
+
+Active --> Archived : endDatePassed\n[current time >= endDateTime]
+
+state Archived {
+}
+note right of Archived
+  The job has been completed
+  and is archived for records.
+end note
+
+Pending --> Cancelled : cancelSchedule()\n[before start date]
+
+state Cancelled {
+}
+
+Archived --> [*]
+Cancelled --> [*]
+@enduml

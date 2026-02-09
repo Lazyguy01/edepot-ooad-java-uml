@@ -1,0 +1,39 @@
+@startuml
+skinparam defaultFontName Arial
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Depot Manager" as DM
+actor Driver
+actor User
+
+DM -up-|> Driver
+Driver -up-|> User
+
+rectangle "eDepot System" {
+    usecase "Authenticate User" as UC_Auth
+    usecase "Create Work Schedule" as UC_Create
+    usecase "Reassign Vehicle" as UC_Reassign
+    usecase "View Work Schedule" as UC_View
+    usecase "Archive Work Schedule" as UC_Archive
+    usecase "Notify Drivers" as UC_Notify
+    usecase "Assign Vehicles" as UC_AssignV
+    usecase "Assign Drivers" as UC_AssignD
+    usecase "Check Vehicle Availability" as UC_Check
+
+    User --> UC_Auth
+    Driver --> UC_View
+    DM --> UC_Create
+    DM --> UC_Reassign
+    DM --> UC_Archive
+
+    UC_Create ..> UC_Notify : <<uses>>
+    UC_Create ..> UC_AssignV : <<uses>>
+    UC_Create ..> UC_AssignD : <<uses>>
+    UC_Create ..> UC_Auth : <<uses>>
+    UC_Reassign ..> UC_Check : <<uses>>
+    UC_Reassign ..> UC_Auth : <<uses>>
+    UC_View ..> UC_Auth : <<uses>>
+    UC_Archive ..> UC_Auth : <<uses>>
+}
+@enduml
